@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Message for You</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles for the romantic theme */
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden; /* Hide scrollbars */
+        }
+        .font-handwriting {
+            font-family: 'Great Vibes', cursive;
+        }
+        /* Container for the floating hearts animation */
+        .hearts-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: -1;
+        }
+        /* Individual heart style */
+        .heart {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: #ff79ac;
+            transform: rotate(-45deg);
+            animation: float 15s linear infinite;
+        }
+        .heart::before,
+        .heart::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: #ff79ac;
+            border-radius: 50%;
+        }
+        .heart::before {
+            top: -10px;
+            left: 0;
+        }
+        .heart::after {
+            top: 0;
+            left: 10px;
+        }
+        /* Animation for floating hearts */
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(-45deg) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-10vh) rotate(-45deg) scale(0);
+                opacity: 0;
+            }
+        }
+        /* Styling for the main card and buttons */
+        #main-card {
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+            position: relative; /* Make this the container for the moving button */
+        }
+        #rejected-btn {
+            position: absolute; /* This is key for moving the button freely */
+            transition: all 0.3s ease-in-out; /* This creates the smooth "float" animation */
+        }
+        #success-message {
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-pink-200 via-purple-200 to-pink-200 flex items-center justify-center min-h-screen p-4">
+
+    <!-- Floating hearts background -->
+    <div class="hearts-container" id="hearts-container"></div>
+
+    <div class="w-full max-w-md text-center">
+        <!-- The main apology card -->
+        <div id="main-card" class="bg-white/80 backdrop-blur-lg p-8 md:p-12 rounded-3xl shadow-2xl">
+            <h1 class="font-handwriting text-6xl md:text-7xl text-pink-500 mb-6">I am really sorry</h1>
+            <p class="text-gray-600 mb-12 text-lg">I know I messed up. Please forgive me?</p>
+            
+            <!-- Container for the buttons -->
+            <div class="flex items-center justify-center space-x-4">
+                <!-- The "Sorry Accepted" button -->
+                <button id="accepted-btn" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transform hover:scale-105 transition-transform duration-300 z-10">
+                    Sorry Accepted
+                </button>
+            </div>
+            
+            <!-- The "Sorry Rejected" button is now positioned absolutely within the card -->
+            <button id="rejected-btn" class="bg-red-500 text-white font-bold py-3 px-8 rounded-full shadow-lg">
+                Sorry Rejected
+            </button>
+        </div>
+
+        <!-- The success message that appears after acceptance -->
+        <div id="success-message" class="bg-white/80 backdrop-blur-lg p-8 md:p-12 rounded-3xl shadow-2xl hidden opacity-0 transform scale-95">
+             <h2 class="font-handwriting text-6xl md:text-7xl text-pink-500 mb-4">Thank You!</h2>
+             <p class="text-gray-700 text-lg mb-2">You have no idea how much this means to me.</p>
+             <p class="text-gray-700 text-lg">I promise to make it up to you. Let's create more beautiful memories together. ❤️</p>
+        </div>
+    </div>
+
+    <script>
+        const rejectedBtn = document.getElementById('rejected-btn');
+        const acceptedBtn = document.getElementById('accepted-btn');
+        const mainCard = document.getElementById('main-card');
+        const successMessage = document.getElementById('success-message');
+
+        // Set the initial position of the rejected button
+        function setInitialRejectedBtnPosition() {
+            const cardRect = mainCard.getBoundingClientRect();
+            const acceptedRect = acceptedBtn.getBoundingClientRect();
+            
+            // Place it to the right of the "Accepted" button initially
+            rejectedBtn.style.top = `${acceptedRect.top - cardRect.top}px`;
+            rejectedBtn.style.left = `${acceptedRect.right - cardRect.left + 16}px`; // 16px is for spacing (1rem)
+        }
+
+        // Function to move the "Sorry Rejected" button
+        function moveButton() {
+            const cardRect = mainCard.getBoundingClientRect();
+            
+            // Calculate random positions within the card, ensuring the button stays fully visible
+            const newTop = Math.random() * (cardRect.height - rejectedBtn.offsetHeight);
+            const newLeft = Math.random() * (cardRect.width - rejectedBtn.offsetWidth);
+
+            rejectedBtn.style.top = `${newTop}px`;
+            rejectedBtn.style.left = `${newLeft}px`;
+        }
+
+        // Add event listeners for mouseover and touchstart to move the button
+        rejectedBtn.addEventListener('mouseover', moveButton);
+        rejectedBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault(); // Prevent click event on touch devices
+            moveButton();
+        });
+        
+        // Add event listener for the "Sorry Accepted" button
+        acceptedBtn.addEventListener('click', () => {
+            // Fade out the main card
+            mainCard.style.opacity = '0';
+            mainCard.style.transform = 'scale(0.9)';
+            
+            setTimeout(() => {
+                mainCard.classList.add('hidden');
+                successMessage.classList.remove('hidden');
+                setTimeout(() => {
+                    successMessage.style.opacity = '1';
+                    successMessage.style.transform = 'scale(1)';
+                }, 50);
+            }, 500);
+        });
+
+        // --- Floating Hearts Animation ---
+        const heartsContainer = document.getElementById('hearts-container');
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.style.left = `${Math.random() * 100}vw`;
+            heart.style.animationDuration = `${Math.random() * 5 + 10}s`;
+            const scale = Math.random() * 0.5 + 0.5;
+            heart.style.transform = `scale(${scale}) rotate(-45deg)`;
+            heart.style.opacity = Math.random() * 0.5 + 0.3;
+            heartsContainer.appendChild(heart);
+            setTimeout(() => {
+                heart.remove();
+            }, 15000);
+        }
+        setInterval(createHeart, 500);
+
+        // Set the initial position of the button once the page has loaded
+        window.onload = () => {
+            setInitialRejectedBtnPosition();
+        };
+        // Also reset position on window resize to keep it responsive
+        window.onresize = () => {
+            setInitialRejectedBtnPosition();
+        };
+
+    </script>
+
+</body>
+</html>
